@@ -51,7 +51,8 @@ async function search() {
   render(await res.json());
 }
 
-async function book() {
+async function book(event) {
+  event.preventDefault();
   const body = {
     roomId: document.getElementById("room").value,
     title: document.getElementById("title").value,
@@ -70,8 +71,18 @@ async function book() {
   loadBookings();
 }
 
-document.querySelector(".btn").addEventListener("click", book);
+// Confort côté navigateur : pas de date passée. Le serveur valide quand même tout.
+function setMinDates() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const min = now.toISOString().slice(0, 16);
+  document.getElementById("start").min = min;
+  document.getElementById("end").min = min;
+}
+
+document.getElementById("booking-form").addEventListener("submit", book);
 document.getElementById("q").addEventListener("keyup", search);
 
+setMinDates();
 loadRooms();
 loadBookings();

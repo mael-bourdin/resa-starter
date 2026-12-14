@@ -26,7 +26,7 @@ async function create(req, res, next) {
       return;
     }
     if (err.code === "BOOKING_RULE") {
-      res.status(409).json({ error: err.message });
+      res.status(err.status).json({ error: err.message });
       return;
     }
     next(err);

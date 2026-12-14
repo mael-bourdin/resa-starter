@@ -90,3 +90,40 @@ describe("chevauchements", () => {
     ).not.toThrow();
   });
 });
+
+describe("statut HTTP des règles", () => {
+  function errorOf(fn) {
+    try {
+      fn();
+    } catch (err) {
+      return err;
+    }
+    throw new Error("aucune erreur levée");
+  }
+
+  test("hors horaires : 400 (saisie invalide)", () => {
+    expect(
+      errorOf(() => checkRules(booking("07:30", "09:00"), [])).status,
+    ).toBe(400);
+  });
+
+  test("plus de 4h : 400 (saisie invalide)", () => {
+    expect(
+      errorOf(() => checkRules(booking("08:00", "12:30"), [])).status,
+    ).toBe(400);
+  });
+
+  test("chevauchement : 409 (conflit)", () => {
+    expect(
+      errorOf(() => checkRules(booking("11:30", "12:30"), [coursB3])).status,
+    ).toBe(409);
+  });
+});
+
+describe("créneau sur deux jours", () => {
+  test("refuse 23h le 26/11 jusqu'à 1h le 27/11", () => {
+    expect(() =>
+      checkRules({ start: "2026-11-26T23:00", end: "2026-11-27T01:00" }, []),
+    ).toThrow(BookingRuleError);
+  });
+});
