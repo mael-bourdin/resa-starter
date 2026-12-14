@@ -8,7 +8,12 @@ const bookingsRoutes = require("./routes/bookings.routes");
 const app = express();
 
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(
+  helmet({
+    // On sert en HTTP en local : sans ça, Safari tente de passer en HTTPS.
+    contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+  }),
+);
 // CORS limité à l'origine de l'application (modifiable avec CORS_ORIGIN).
 app.use(
   cors({
@@ -22,10 +27,14 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/bookings", bookingsRoutes);
 
-// La pile d'appels reste dans les logs du serveur, jamais dans la réponse.
+// Une erreur 4xx (ex. JSON invalide, posé par express.json()) garde son message.
+// Une erreur 500 ne révèle rien : le détail reste dans les logs du serveur.
 app.use((err, req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: "Erreur interne du serveur" });
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  res
+    .status(status)
+    .json({ error: status >= 500 ? "Erreur interne du serveur" : err.message });
 });
 
 module.exports = app;
