@@ -46,4 +46,24 @@ describe("durcissement HTTP", () => {
     expect(body).not.toContain("stack");
     expect(body).not.toContain("at ");
   });
+
+  test("envoie X-Frame-Options et pas upgrade-insecure-requests (HTTP local)", async () => {
+    const res = await fetch(`${base}/`);
+    expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+    expect(res.headers.get("content-security-policy")).not.toContain(
+      "upgrade-insecure-requests",
+    );
+  });
+
+  test("un JSON invalide renvoie 400 avec un message, pas 500", async () => {
+    const res = await fetch(`${base}/api/bookings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{pas du json",
+    });
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBeTruthy();
+    expect(JSON.stringify(body)).not.toContain("stack");
+  });
 });
