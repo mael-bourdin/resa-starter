@@ -21,8 +21,10 @@ body {
   vertical-align: middle;
 }
 .container {
-  width: 960px;
+  max-width: 960px;
   margin: 20px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
   display: flex;
   gap: 20px;
 }
@@ -79,4 +81,10 @@ select:focus-visible {
 #message {
   color: #b00020;
   margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    flex-direction: column;
+  }
 }
