@@ -23,8 +23,7 @@ app.use("/api/rooms", roomsRoutes);
 app.use("/api/bookings", bookingsRoutes);
 
 // La pile d'appels reste dans les logs du serveur, jamais dans la réponse.
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(err);
   res.status(500).json({ error: "Erreur interne du serveur" });
 });
