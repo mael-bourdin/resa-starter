@@ -17,6 +17,7 @@
     "prepare": "husky"
   },
   "lint-staged": {
+    "*": "secretlint",
     "*.{js,mjs}": [
       "eslint --fix",
       "prettier --write"
@@ -36,11 +37,13 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "secretlint": "14.1.0"
   }
 }
