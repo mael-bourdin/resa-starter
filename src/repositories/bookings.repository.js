@@ -16,8 +16,12 @@ async function findByRoom(roomId) {
 }
 
 async function search(q) {
+  // Requête paramétrée : la saisie ne fait jamais partie du SQL.
+  // Les jokers LIKE (% _ \\) saisis par l'utilisateur sont échappés.
+  const pattern = `%${String(q).replace(/[\\%_]/g, "\\$&")}%`;
   const { rows } = await pool.query(
-    `${SELECT_BOOKINGS} WHERE b.title ILIKE '%${q}%' ORDER BY b.start_at`,
+    `${SELECT_BOOKINGS} WHERE b.title ILIKE $1 ORDER BY b.start_at`,
+    [pattern],
   );
   return rows;
 }
