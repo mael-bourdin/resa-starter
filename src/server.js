@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const required = ["PGHOST", "PGUSER", "PGPASSWORD", "PGDATABASE"];
+// eslint-disable-next-line security/detect-object-injection -- name vient de la liste constante required, pas d'une saisie
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length > 0) {
   console.error(
