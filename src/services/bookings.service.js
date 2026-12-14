@@ -1,4 +1,3 @@
-const _ = require("lodash");
 const repository = require("../repositories/bookings.repository");
 const roomsRepository = require("../repositories/rooms.repository");
 
@@ -60,7 +59,7 @@ function checkRules(booking, existing) {
 }
 
 async function listBookings() {
-  return _.sortBy(await repository.findAll(), "start_at");
+  return repository.findAll();
 }
 
 async function searchBookings(q) {

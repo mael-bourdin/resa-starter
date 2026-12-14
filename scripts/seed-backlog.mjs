@@ -54,6 +54,7 @@ function api(path, options = {}) {
 }
 
 function parse(file) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- file vient de readdirSync("backlog"), pas d'une saisie
   const text = readFileSync(`backlog/${file}`, "utf8");
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!match) throw new Error(`${file} : en-tête --- manquant`);
