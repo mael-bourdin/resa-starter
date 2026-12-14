@@ -21,6 +21,10 @@ async function create(req, res, next) {
     const booking = await service.createBooking(req.body);
     res.status(201).json(booking);
   } catch (err) {
+    if (err.code === "VALIDATION") {
+      res.status(400).json({ error: err.message });
+      return;
+    }
     if (err.code === "BOOKING_RULE") {
       res.status(409).json({ error: err.message });
       return;

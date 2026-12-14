@@ -7,4 +7,11 @@ async function findAll() {
   return rows;
 }
 
-module.exports = { findAll };
+async function exists(id) {
+  const { rowCount } = await pool.query("SELECT 1 FROM rooms WHERE id = $1", [
+    id,
+  ]);
+  return rowCount > 0;
+}
+
+module.exports = { findAll, exists };
