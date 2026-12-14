@@ -1,6 +1,5 @@
 jest.mock("./repositories/rooms.repository");
 
-const http = require("http");
 const rooms = require("./repositories/rooms.repository");
 const app = require("./app");
 
