@@ -14,15 +14,17 @@
     <main class="container">
       <section class="panel" aria-labelledby="new-booking-title">
         <h2 class="panel-title" id="new-booking-title">Nouvelle réservation</h2>
-        <label for="room">Salle</label>
-        <select id="room"></select>
-        <label for="title">Objet</label>
-        <input id="title" placeholder="Objet" />
-        <label for="start">Début</label>
-        <input id="start" type="datetime-local" />
-        <label for="end">Fin</label>
-        <input id="end" type="datetime-local" />
-        <button type="button" class="btn">Réserver</button>
+        <form id="booking-form">
+          <label for="room">Salle</label>
+          <select id="room" required></select>
+          <label for="title">Objet</label>
+          <input id="title" placeholder="Objet" required maxlength="200" />
+          <label for="start">Début</label>
+          <input id="start" type="datetime-local" required />
+          <label for="end">Fin</label>
+          <input id="end" type="datetime-local" required />
+          <button type="submit" class="btn">Réserver</button>
+        </form>
         <p id="message" role="status" aria-live="polite"></p>
       </section>
       <section class="panel" aria-labelledby="bookings-title">

@@ -6,10 +6,12 @@ const OPENING_HOUR = 8;
 const CLOSING_HOUR = 18;
 const MAX_DURATION_MS = 4 * 60 * 60 * 1000;
 
+// Hors horaires et durée : saisie invalide (400). Chevauchement : conflit (409).
 class BookingRuleError extends Error {
-  constructor(message) {
+  constructor(message, status = 400) {
     super(message);
     this.code = "BOOKING_RULE";
+    this.status = status;
   }
 }
 
@@ -28,6 +30,10 @@ function minutesOfDay(date) {
   return date.getHours() * 60 + date.getMinutes();
 }
 
+function sameDay(a, b) {
+  return a.toDateString() === b.toDateString();
+}
+
 // Deux créneaux se chevauchent si chacun commence avant la fin de l'autre.
 // Couvre aussi le cas où le nouveau créneau englobe entièrement l'ancien.
 function overlaps(a, b) {
@@ -37,6 +43,11 @@ function overlaps(a, b) {
 function checkRules(booking, existing) {
   const start = toDate(booking.start);
   const end = toDate(booking.end);
+  if (!sameDay(start, end)) {
+    throw new BookingRuleError(
+      "Une réservation commence et finit le même jour",
+    );
+  }
   if (
     minutesOfDay(start) < OPENING_HOUR * 60 ||
     minutesOfDay(end) > CLOSING_HOUR * 60
@@ -55,7 +66,7 @@ function checkRules(booking, existing) {
     ),
   );
   if (clash) {
-    throw new BookingRuleError(`Créneau déjà réservé : ${clash.title}`);
+    throw new BookingRuleError(`Créneau déjà réservé : ${clash.title}`, 409);
   }
 }
 
