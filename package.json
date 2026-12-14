@@ -11,18 +11,42 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "doctor": "node scripts/doctor.mjs",
-    "prepare": "husky"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "test": "jest"
+  },
+  "lint-staged": {
+    "*": "secretlint",
+    "*.{js,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{html,css,json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "cors": "2.8.5",
     "dotenv": "16.6.1",
-    "express": "4.17.1",
-    "lodash": "4.17.15",
+    "express": "4.22.3",
+    "helmet": "9.0.0",
+    "lodash": "4.18.1",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "husky": "^9.1.7"
+    "@eslint/js": "^10.0.1",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.1",
+    "secretlint": "14.1.0"
   }
 }

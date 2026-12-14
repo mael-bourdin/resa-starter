@@ -1,5 +1,6 @@
 const _ = require("lodash");
 const repository = require("../repositories/bookings.repository");
+const roomsRepository = require("../repositories/rooms.repository");
 
 const OPENING_HOUR = 8;
 const CLOSING_HOUR = 18;
@@ -12,6 +13,13 @@ class BookingRuleError extends Error {
   }
 }
 
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.code = "VALIDATION";
+  }
+}
+
 function toDate(value) {
   return new Date(String(value).replace(" ", "T"));
 }
@@ -20,11 +28,10 @@ function minutesOfDay(date) {
   return date.getHours() * 60 + date.getMinutes();
 }
 
+// Deux créneaux se chevauchent si chacun commence avant la fin de l'autre.
+// Couvre aussi le cas où le nouveau créneau englobe entièrement l'ancien.
 function overlaps(a, b) {
-  return (
-    (a.start >= b.start && a.start < b.end) ||
-    (a.end > b.start && a.end <= b.end)
-  );
+  return a.start < b.end && b.start < a.end;
 }
 
 function checkRules(booking, existing) {
@@ -60,7 +67,30 @@ async function searchBookings(q) {
   return repository.search(q);
 }
 
-async function createBooking(input) {
+// Vérifie la forme de la saisie et renvoie une version normalisée.
+async function validateInput(input) {
+  const { roomId, title, start, end } = input ?? {};
+
+  const id = Number(roomId);
+  if (!Number.isInteger(id) || id <= 0 || !(await roomsRepository.exists(id))) {
+    throw new ValidationError("Salle inconnue");
+  }
+  if (typeof title !== "string" || title.trim() === "") {
+    throw new ValidationError("Le titre est obligatoire");
+  }
+  const startDate = toDate(start);
+  const endDate = toDate(end);
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    throw new ValidationError("Les dates de début et de fin sont invalides");
+  }
+  if (endDate <= startDate) {
+    throw new ValidationError("La fin doit être après le début");
+  }
+  return { roomId: id, title: title.trim(), start, end };
+}
+
+async function createBooking(rawInput) {
+  const input = await validateInput(rawInput);
   const existing = await repository.findByRoom(input.roomId);
   checkRules(input, existing);
   return repository.insert(input);
@@ -72,4 +102,5 @@ module.exports = {
   createBooking,
   checkRules,
   BookingRuleError,
+  ValidationError,
 };
