@@ -79,10 +79,14 @@ describe("chevauchements", () => {
   });
 
   test("accepte un créneau qui finit quand le cours commence", () => {
-    expect(() => checkRules(booking("09:00", "11:00"), [coursB3])).not.toThrow();
+    expect(() =>
+      checkRules(booking("09:00", "11:00"), [coursB3]),
+    ).not.toThrow();
   });
 
   test("accepte un créneau qui commence quand le cours finit", () => {
-    expect(() => checkRules(booking("13:00", "15:00"), [coursB3])).not.toThrow();
+    expect(() =>
+      checkRules(booking("13:00", "15:00"), [coursB3]),
+    ).not.toThrow();
   });
 });
